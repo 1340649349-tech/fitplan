@@ -1,0 +1,1165 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitPlan">
+<meta name="theme-color" content="#2563EB">
+<link rel="manifest" href="manifest.json">
+<title>FitPlan - 智能营养健身助手</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+:root {
+  --blue-50: #EFF6FF;
+  --blue-100: #DBEAFE;
+  --blue-200: #BFDBFE;
+  --blue-500: #3B82F6;
+  --blue-600: #2563EB;
+  --blue-700: #1D4ED8;
+  --slate-50: #F8FAFC;
+  --slate-100: #F1F5F9;
+  --slate-200: #E2E8F0;
+  --slate-300: #CBD5E1;
+  --slate-400: #94A3B8;
+  --slate-500: #64748B;
+  --slate-600: #475569;
+  --slate-700: #334155;
+  --slate-800: #1E293B;
+  --white: #FFFFFF;
+  --red-500: #EF4444;
+  --green-500: #10B981;
+  --amber-500: #F59E0B;
+  --shadow-sm: 0 1px 2px rgba(0,0,0,0.05);
+  --shadow: 0 1px 3px rgba(0,0,0,0.1), 0 1px 2px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 6px rgba(0,0,0,0.07), 0 2px 4px rgba(0,0,0,0.06);
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  background: linear-gradient(135deg, #EFF6FF 0%, #F0F9FF 50%, #ECFEFF 100%);
+  color: var(--slate-800);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding: 16px;
+}
+
+.container { max-width: 520px; margin: 0 auto; }
+
+.header {
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+  color: var(--white);
+  text-align: center;
+  padding: 26px 20px 22px;
+  border-radius: 0 0 24px 24px;
+  margin: -16px -16px 20px -16px;
+  box-shadow: 0 10px 15px rgba(0,0,0,0.1);
+}
+.header h1 { font-size: 24px; font-weight: 700; }
+.header p { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 18px 16px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--slate-100);
+}
+.card-title {
+  font-size: 16px; font-weight: 700;
+  color: var(--slate-800);
+  margin-bottom: 14px;
+  display: flex; align-items: center; gap: 8px;
+}
+.card-title .icon {
+  width: 30px; height: 30px;
+  border-radius: 8px;
+  background: var(--blue-50);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px;
+}
+
+.form-row { display: flex; gap: 10px; margin-bottom: 12px; }
+.form-group { flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.form-group label {
+  font-size: 12px; font-weight: 600;
+  color: var(--slate-500);
+  text-transform: uppercase; letter-spacing: 0.3px;
+}
+.form-group input, .form-group select {
+  padding: 9px 11px;
+  border: 1.5px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  font-size: 14px; color: var(--slate-800);
+  background: var(--slate-50);
+  transition: all 0.2s;
+  font-family: inherit; outline: none;
+}
+.form-group input:focus, .form-group select:focus {
+  border-color: var(--blue-500);
+  box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+  background: var(--white);
+}
+
+.btn {
+  padding: 10px 16px; border: none;
+  border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: all 0.2s;
+  font-family: inherit; white-space: nowrap;
+}
+.btn-primary {
+  width: 100%;
+  background: linear-gradient(135deg, var(--blue-600), var(--blue-700));
+  color: var(--white);
+  box-shadow: 0 2px 8px rgba(37,99,235,0.3);
+  padding: 12px; font-size: 15px;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(37,99,235,0.4); }
+.btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 6px; width: auto; }
+.btn-outline { background: var(--white); color: var(--blue-600); border: 1.5px solid var(--blue-200); }
+.btn-outline:hover { background: var(--blue-50); }
+.btn-green { background: #10B981; color: #fff; } .btn-green:hover { background: #059669; }
+.btn-orange { background: #F59E0B; color: #fff; } .btn-orange:hover { background: #D97706; }
+.btn-gray { background: #94A3B8; color: #fff; } .btn-gray:hover { background: #64748B; }
+.btn-danger { background: #FEE2E2; color: var(--red-500); } .btn-danger:hover { background: #FECACA; }
+
+.goal-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-bottom: 12px;
+}
+.goal-card {
+  padding: 12px 8px;
+  border: 2px solid var(--slate-200);
+  border-radius: var(--radius);
+  text-align: center; cursor: pointer;
+  transition: all 0.25s; background: var(--white);
+}
+.goal-card:hover { border-color: var(--blue-200); background: var(--blue-50); }
+.goal-card.active { border-color: var(--blue-600); background: var(--blue-50); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+.goal-card .emoji { font-size: 24px; margin-bottom: 2px; }
+.goal-card .name { font-size: 13px; font-weight: 700; color: var(--slate-700); }
+.goal-card .sub { font-size: 10px; color: var(--slate-400); }
+.goal-card.active .name { color: var(--blue-700); }
+
+.results-overview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin-bottom: 14px;
+}
+.stat-card {
+  background: var(--blue-50);
+  border-radius: var(--radius-sm);
+  padding: 12px 8px; text-align: center;
+  border: 1px solid var(--blue-100);
+}
+.stat-value { font-size: 20px; font-weight: 800; color: var(--blue-700); line-height: 1; }
+.stat-label { font-size: 10px; color: var(--slate-500); margin-top: 3px; }
+
+.macro-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.macro-icon {
+  width: 34px; height: 34px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; flex-shrink: 0;
+}
+.macro-icon.protein { background: #EFF6FF; color: var(--blue-600); }
+.macro-icon.carbs { background: #FEF3C7; color: #D97706; }
+.macro-icon.fat { background: #FCE7F3; color: #DB2777; }
+.macro-details { flex: 1; }
+.macro-name { font-size: 12px; font-weight: 600; color: var(--slate-500); }
+.macro-grams { font-size: 18px; font-weight: 800; color: var(--slate-800); line-height: 1.2; }
+.macro-cal { font-size: 11px; color: var(--slate-400); }
+.macro-bar-bg { height: 8px; background: var(--slate-100); border-radius: 4px; margin-top: 3px; overflow: hidden; }
+.macro-bar-fill { height: 100%; border-radius: 4px; transition: width 0.6s ease; }
+.macro-bar-fill.protein { background: linear-gradient(90deg, var(--blue-500), var(--blue-600)); }
+.macro-bar-fill.carbs { background: linear-gradient(90deg, #F59E0B, #D97706); }
+.macro-bar-fill.fat { background: linear-gradient(90deg, #EC4899, #DB2777); }
+
+/* Search + autocomplete */
+.search-wrap { position: relative; margin-bottom: 8px; }
+.search-wrap input {
+  width: 100%; padding: 9px 11px;
+  border: 1.5px solid var(--blue-200);
+  border-radius: var(--radius-sm);
+  font-size: 14px; outline: none;
+  background: var(--white);
+}
+.search-wrap input:focus { border-color: var(--blue-500); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+.autocomplete-dropdown {
+  position: absolute; top: 100%; left: 0; right: 0;
+  background: var(--white);
+  border: 1px solid var(--slate-200);
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  max-height: 180px; overflow-y: auto;
+  z-index: 10; box-shadow: var(--shadow-md);
+  display: none;
+}
+.autocomplete-dropdown.show { display: block; }
+.autocomplete-item {
+  padding: 8px 12px; cursor: pointer;
+  font-size: 13px; border-bottom: 1px solid var(--slate-100);
+  display: flex; justify-content: space-between;
+}
+.autocomplete-item:hover { background: var(--blue-50); }
+.autocomplete-item .ac-macros { font-size: 11px; color: var(--slate-400); }
+
+.food-library {
+  max-height: 180px; overflow-y: auto;
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm); margin: 8px 0;
+}
+.food-lib-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; font-size: 13px;
+  cursor: pointer; border-bottom: 1px solid var(--slate-100);
+  transition: background 0.15s;
+}
+.food-lib-item:hover { background: var(--blue-50); }
+.food-lib-item.selected { background: var(--blue-100); }
+.food-lib-item:last-child { border-bottom: none; }
+.food-lib-macros { font-size: 11px; color: var(--slate-400); }
+.food-add-btn { font-size: 18px; color: var(--blue-500); cursor: pointer; padding: 0 4px; line-height: 1; }
+.food-add-btn:hover { color: var(--blue-700); }
+
+.meal-tracker-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 8px 10px; background: var(--slate-50);
+  border-radius: var(--radius-sm); margin-bottom: 5px;
+  border: 1px solid var(--slate-100); font-size: 13px;
+}
+.meal-delete-btn {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: none; background: #FEE2E2; color: var(--red-500);
+  cursor: pointer; font-size: 14px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+
+.remaining-row {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 6px; margin-top: 10px; padding-top: 10px;
+  border-top: 1px solid var(--slate-100);
+}
+.rem-cell { text-align: center; padding: 6px; border-radius: 6px; font-size: 13px; }
+.rem-cell.under { background: #F0FDF4; color: #065F46; }
+.rem-cell.over { background: #FEF2F2; color: #991B1B; }
+.rem-cell .val { font-size: 16px; font-weight: 700; }
+.rem-cell .lbl { font-size: 10px; }
+
+.day-card {
+  background: var(--slate-50); border-radius: var(--radius-sm);
+  padding: 10px 12px; margin-bottom: 6px;
+  cursor: pointer; border: 1px solid var(--slate-100);
+  transition: all 0.2s;
+}
+.day-card:hover { background: var(--blue-50); border-color: var(--blue-100); }
+.day-header { display: flex; justify-content: space-between; align-items: center; }
+.day-label { font-size: 13px; font-weight: 700; color: var(--slate-700); }
+.day-type { font-size: 10px; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+.day-type.strength { background: #DBEAFE; color: var(--blue-700); }
+.day-type.cardio { background: #FEF3C7; color: #B45309; }
+.day-type.rest { background: #D1FAE5; color: #047857; }
+.day-type.hiit { background: #FCE7F3; color: #BE185D; }
+.day-exercises { display: none; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--slate-200); }
+.day-card.open .day-exercises { display: block; }
+.ex-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 12px; color: var(--slate-600); border-bottom: 1px dashed var(--slate-100); }
+.ex-row:last-child { border-bottom: none; }
+.ex-name { font-weight: 500; }
+.ex-detail { color: var(--slate-400); }
+
+.chart-wrap { position: relative; height: 200px; margin-bottom: 8px; }
+.chart-wrap canvas { width: 100% !important; height: 100% !important; }
+
+.hidden { display: none !important; }
+
+.food-library::-webkit-scrollbar, .autocomplete-dropdown::-webkit-scrollbar { width: 4px; }
+.food-library::-webkit-scrollbar-track, .autocomplete-dropdown::-webkit-scrollbar-track { background: transparent; }
+.food-library::-webkit-scrollbar-thumb, .autocomplete-dropdown::-webkit-scrollbar-thumb { background: var(--slate-200); border-radius: 2px; }
+
+.serving-row { display: flex; gap: 6px; align-items: end; margin-bottom: 8px; }
+.serving-row .form-group { margin-bottom: 0; }
+
+.tag-row { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; }
+.tag {
+  padding: 3px 10px; border-radius: 12px;
+  font-size: 11px; font-weight: 600; cursor: pointer;
+  border: 1px solid var(--slate-200); background: var(--white);
+  color: var(--slate-500); transition: all 0.15s;
+}
+.tag:hover, .tag.active { background: var(--blue-100); border-color: var(--blue-300); color: var(--blue-700); }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>FitPlan</h1>
+    <p>智能营养计算 · 饮食追踪 · 专业训练计划</p>
+  </div>
+
+  <!-- 1. Basic Info -->
+  <div class="card">
+    <div class="card-title"><span class="icon">&#x1F4CA;</span> 基础信息</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>性别</label>
+        <select id="gender"><option value="male">男</option><option value="female">女</option></select>
+      </div>
+      <div class="form-group">
+        <label>年龄</label>
+        <input type="number" id="age" placeholder="岁" value="25" min="14" max="100">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>身高 (cm)</label>
+        <input type="number" id="height" placeholder="170" value="170" min="100" max="250">
+      </div>
+      <div class="form-group">
+        <label>体重 (kg)</label>
+        <input type="number" id="weight" placeholder="65" value="65" min="30" max="250" step="0.1">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>活动水平</label>
+        <select id="activity">
+          <option value="1.2">久坐（几乎不运动）</option>
+          <option value="1.375" selected>轻度活动（1-3次/周）</option>
+          <option value="1.55">中度活动（3-5次/周）</option>
+          <option value="1.725">高度活跃（6-7次/周）</option>
+          <option value="1.9">运动员级别</option>
+        </select>
+      </div>
+    </div>
+    <div class="card-title" style="margin-top:4px"><span class="icon">&#x1F3AF;</span> 健身目标</div>
+    <div class="goal-cards" id="goalCards">
+      <div class="goal-card active" data-goal="cut"><div class="emoji">&#x1F525;</div><div class="name">减脂</div><div class="sub">Fat Loss</div></div>
+      <div class="goal-card" data-goal="bulk"><div class="emoji">&#x1F4AA;</div><div class="name">增肌</div><div class="sub">Muscle Gain</div></div>
+      <div class="goal-card" data-goal="recomp"><div class="emoji">&#x26A1;</div><div class="name">同时进行</div><div class="sub">Recomposition</div></div>
+    </div>
+    <div class="form-row">
+      <div class="form-group"><label>蛋白质系数 (g/kg)</label><input type="number" id="proteinCoef" value="2.0" step="0.1" min="0.5" max="4"></div>
+      <div class="form-group"><label>脂肪系数 (g/kg)</label><input type="number" id="fatCoef" value="0.9" step="0.1" min="0.3" max="2.5"></div>
+    </div>
+    <button class="btn btn-primary" onclick="calculate()">计算 TDEE & 生成计划</button>
+  </div>
+
+  <!-- 2. Weight Log + Chart -->
+  <div class="card">
+    <div class="card-title"><span class="icon">&#x1F4C8;</span> 体重趋势</div>
+    <div class="serving-row">
+      <div class="form-group" style="flex:1"><label>今日体重 (kg)</label><input type="number" id="logWeight" placeholder="65.0" step="0.1"></div>
+      <button class="btn btn-primary btn-sm" onclick="addWeightLog()">记录</button>
+      <button class="btn btn-gray btn-sm" onclick="clearWeightLog()">清空</button>
+    </div>
+    <div class="chart-wrap"><canvas id="weightChart"></canvas></div>
+  </div>
+
+  <!-- 3. Results (hidden until calculated) -->
+  <div id="resultsSection" class="hidden">
+    <div class="card">
+      <div class="card-title"><span class="icon">&#x1F4CB;</span> 每日能量与营养素</div>
+      <div class="results-overview">
+        <div class="stat-card"><div class="stat-value" id="bmrDisplay">--</div><div class="stat-label">BMR (kcal)</div></div>
+        <div class="stat-card"><div class="stat-value" id="tdeeDisplay">--</div><div class="stat-label">TDEE (kcal)</div></div>
+        <div class="stat-card"><div class="stat-value" id="targetCalDisplay">--</div><div class="stat-label">目标摄入 (kcal)</div></div>
+      </div>
+      <div id="macroBars"></div>
+    </div>
+
+    <!-- 4. Food Library with auto-lookup -->
+    <div class="card">
+      <div class="card-title"><span class="icon">&#x1F4E6;</span> 食物库 & 自动查询</div>
+      <p style="font-size:12px;color:var(--slate-400);margin-bottom:8px">输入食物名称自动匹配营养数据，或从下方分类筛选</p>
+      <div class="tag-row" id="tagRow">
+        <span class="tag active" data-cat="all">全部</span>
+        <span class="tag" data-cat="主食">主食</span>
+        <span class="tag" data-cat="肉类">肉类</span>
+        <span class="tag" data-cat="水产">水产</span>
+        <span class="tag" data-cat="蛋奶">蛋奶</span>
+        <span class="tag" data-cat="豆制品">豆制品</span>
+        <span class="tag" data-cat="蔬菜">蔬菜</span>
+        <span class="tag" data-cat="水果">水果</span>
+        <span class="tag" data-cat="坚果">坚果</span>
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="foodSearch" placeholder="输入食物名称自动查询营养成分..." oninput="onFoodSearch()" onfocus="onFoodSearch()" autocomplete="off">
+        <div class="autocomplete-dropdown" id="autocompleteDropdown"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:2"><label>名称</label><input id="foodName" placeholder="自动填入或手动输入"></div>
+        <div class="form-group"><label>份量(g)</label><input id="foodServingLib" value="100" type="number" min="1"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>热量(kcal)</label><input id="foodCal" type="number" placeholder="0"></div>
+        <div class="form-group"><label>蛋白质(g)</label><input id="foodPro" type="number" placeholder="0" step="0.1"></div>
+        <div class="form-group"><label>碳水(g)</label><input id="foodCarb" type="number" placeholder="0" step="0.1"></div>
+        <div class="form-group"><label>脂肪(g)</label><input id="foodFat" type="number" placeholder="0" step="0.1"></div>
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <button class="btn btn-primary btn-sm" onclick="addFood()">添加到食物库</button>
+        <button class="btn btn-orange btn-sm" onclick="editFood()">编辑选中</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteFood()">删除</button>
+      </div>
+      <div class="food-library" id="foodLibrary"></div>
+    </div>
+
+    <!-- 5. Meal Tracker -->
+    <div class="card">
+      <div class="card-title"><span class="icon">&#x1F37D;&#xFE0F;</span> 饮食追踪 — 已吃食物</div>
+      <div class="serving-row">
+        <div class="form-group" style="flex:1">
+          <label>份量倍数</label>
+          <input type="number" id="mealServing" value="1" min="0.1" step="0.1" style="width:80px">
+          <span style="font-size:11px;color:var(--slate-400)">x 食物库份量</span>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="addMealFromLib()">记录已吃</button>
+        <button class="btn btn-gray btn-sm" onclick="clearMeals()">清空</button>
+      </div>
+      <p style="font-size:12px;color:var(--slate-400);margin-bottom:6px">在食物库中点击选中 → 设置倍数 → 记录已吃</p>
+      <div id="mealList" style="max-height:200px;overflow-y:auto">
+        <p style="text-align:center;color:var(--slate-400);font-size:13px;padding:16px">暂无记录，从食物库选食物后记录</p>
+      </div>
+      <div class="remaining-row hidden" id="remainingRow">
+        <div class="rem-cell under" id="remCal"><div class="val">--</div><div class="lbl">剩余热量</div></div>
+        <div class="rem-cell under" id="remP"><div class="val">--</div><div class="lbl">剩余蛋白(g)</div></div>
+        <div class="rem-cell under" id="remC"><div class="val">--</div><div class="lbl">剩余碳水(g)</div></div>
+        <div class="rem-cell under" id="remF"><div class="val">--</div><div class="lbl">剩余脂肪(g)</div></div>
+      </div>
+    </div>
+
+    <!-- 6. Training Plan -->
+    <div class="card">
+      <div class="card-title"><span class="icon">&#x1F3CB;&#xFE0F;</span> 周训练计划</div>
+      <div id="trainingPlan"></div>
+    </div>
+
+    <!-- 7. Export & Recipe -->
+    <div class="card">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-sm" onclick="generateMealRecipe()" style="flex:1">生成分餐食谱</button>
+        <button class="btn btn-green btn-sm" onclick="exportPlan()">导出计划</button>
+      </div>
+      <div id="recipeOutput" style="margin-top:10px;font-size:12px;line-height:1.6;white-space:pre-wrap;background:var(--slate-50);padding:10px;border-radius:var(--radius-sm);max-height:300px;overflow-y:auto"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ========== STATE ==========
+let state = {
+  goal: 'cut', selectedFoodIdx: -1, currentCat: 'all',
+  bmr: 0, tdee: 0, targetCal: 0,
+  macros: { protein: 0, carbs: 0, fat: 0 },
+  meals: [],
+};
+
+// ========== PRESET FOOD DB ==========
+// [name, kcal/100g, protein_g/100g, carbs_g/100g, fat_g/100g, category]
+const presetFoodDB = [
+  // 主食 Staples
+  ["米饭(熟)",116,2.6,26,0.3,"主食"],["馒头",223,7,44,1.1,"主食"],["面条(煮)",110,3.5,22,0.5,"主食"],
+  ["全麦面包",250,9,43,3.5,"主食"],["燕麦片(干)",377,13.5,66,6.5,"主食"],["红薯",86,1.6,20,0.1,"主食"],
+  ["土豆",76,2,17,0.1,"主食"],["玉米(鲜)",112,4,23,1.2,"主食"],["小米粥",46,1.4,8.4,0.7,"主食"],
+  ["糙米饭",123,2.7,26,0.9,"主食"],["意大利面(煮)",131,5,25,1.1,"主食"],["饺子(猪肉)",240,8.5,28,10,"主食"],
+  ["包子(猪肉)",226,8,28,9,"主食"],["油条",386,6.9,51,17.6,"主食"],["烧饼",324,8.5,55,6.5,"主食"],
+  ["年糕",154,3.3,34,0.6,"主食"],["粽子",180,4.5,33,3.5,"主食"],
+  // 肉类 Meat
+  ["鸡胸肉",133,23,0,4.5,"肉类"],["鸡腿肉(去皮)",119,20,0,4,"肉类"],["鸡翅",194,17.5,0,13,"肉类"],
+  ["瘦猪肉",143,20.3,1.5,6.2,"肉类"],["猪排骨",264,18,0,20,"肉类"],["瘦牛肉",125,22.3,0,4,"肉类"],
+  ["牛腩",250,17,0,20,"肉类"],["羊肉(瘦)",118,20.5,0,3.9,"肉类"],["鸭肉",240,15.5,0.1,19.7,"肉类"],
+  ["培根",541,12,1.2,42,"肉类"],["火腿",145,16,1.8,8,"肉类"],["五花肉",395,13,2.4,37,"肉类"],
+  ["猪肝",129,19.3,5,3.5,"肉类"],["腊肉",498,12,3.7,48,"肉类"],["牛肉干",550,45,3,40,"肉类"],
+  // 水产 Seafood
+  ["三文鱼",208,20.4,0,13.4,"水产"],["鳕鱼",82,18,0,0.7,"水产"],["金枪鱼(罐头)",116,26,0,0.8,"水产"],
+  ["虾仁",60,13.5,0,0.8,"水产"],["螃蟹",95,13.8,2.3,2.7,"水产"],["蛤蜊",56,7.6,2.8,1,"水产"],
+  ["鱿鱼",75,15.6,0.8,1,"水产"],["带鱼",127,17.7,0,6,"水产"],["草鱼",113,16.6,0,5.2,"水产"],
+  ["鲈鱼",105,18.6,0,3.4,"水产"],["龙虾",90,18.8,0,1.3,"水产"],["牡蛎",73,5.7,5,2.2,"水产"],
+  // 蛋奶 Eggs & Dairy
+  ["鸡蛋(全蛋)",144,13.3,1.5,8.8,"蛋奶"],["鸡蛋白",48,10.5,0.8,0.2,"蛋奶"],["鸭蛋",180,12.6,3.1,13,"蛋奶"],
+  ["全脂牛奶",61,3,4.7,3.3,"蛋奶"],["低脂牛奶",43,3.3,5,1,"蛋奶"],["酸奶(原味)",72,3.5,9.3,2.5,"蛋奶"],
+  ["希腊酸奶",97,9,4,5,"蛋奶"],["奶酪(切达)",403,25,1.3,33,"蛋奶"],["黄油",717,0.9,0.1,81,"蛋奶"],
+  ["鹌鹑蛋",160,12.8,1.2,11.1,"蛋奶"],
+  // 豆制品 Soy
+  ["豆腐(北)",76,8.1,2,4.8,"豆制品"],["豆腐(南)",57,5.7,2.4,3,"豆制品"],["豆浆",14,1.8,0.8,0.7,"豆制品"],
+  ["豆干",140,16.2,2.5,7.5,"豆制品"],["腐竹",459,44.6,22,21.7,"豆制品"],["毛豆",131,13.1,10.5,5,"豆制品"],
+  ["黄豆(干)",390,35,34,16,"豆制品"],["豆腐皮",409,44.8,18.6,17.4,"豆制品"],
+  // 蔬菜 Vegetables
+  ["西兰花",34,2.8,6,0.4,"蔬菜"],["菠菜",23,2.9,3.6,0.4,"蔬菜"],["生菜",15,1.4,1.6,0.3,"蔬菜"],
+  ["大白菜",13,1.5,2.2,0.1,"蔬菜"],["黄瓜",15,0.8,2.9,0.2,"蔬菜"],["番茄",18,0.9,3.5,0.2,"蔬菜"],
+  ["胡萝卜",41,1,9.6,0.2,"蔬菜"],["芹菜",14,0.8,1.6,0.1,"蔬菜"],["青椒",20,0.9,3.8,0.2,"蔬菜"],
+  ["茄子",21,1.1,3.6,0.2,"蔬菜"],["南瓜",22,0.7,5.3,0.1,"蔬菜"],["蘑菇",20,2.7,2,0.3,"蔬菜"],
+  ["洋葱",39,1.1,8.5,0.1,"蔬菜"],["秋葵",31,2,7,0.1,"蔬菜"],["芦笋",20,2.2,4,0.1,"蔬菜"],
+  ["莲藕",73,2.2,16.4,0.2,"蔬菜"],["海带",12,1.2,1.5,0.2,"蔬菜"],["木耳",21,1.5,3.6,0.2,"蔬菜"],
+  // 水果 Fruits
+  ["香蕉",93,1.4,23,0.2,"水果"],["苹果",52,0.3,13.8,0.2,"水果"],["橙子",47,0.9,11.8,0.1,"水果"],
+  ["葡萄",67,0.7,17,0.2,"水果"],["西瓜",30,0.6,7.6,0.1,"水果"],["草莓",32,0.7,7.7,0.3,"水果"],
+  ["蓝莓",57,0.7,14.5,0.3,"水果"],["猕猴桃",61,1.1,14.7,0.5,"水果"],["芒果",60,0.8,15,0.4,"水果"],
+  ["梨",51,0.4,13.1,0.2,"水果"],["桃子",39,0.9,9.5,0.3,"水果"],["牛油果",160,2,9,15,"水果"],
+  ["柚子",42,0.8,10.7,0,"水果"],["樱桃",63,1.1,16,0.2,"水果"],
+  // 坚果 Nuts
+  ["核桃",654,15.2,13.7,65.2,"坚果"],["杏仁",579,21.2,21.6,49.9,"坚果"],["花生(生)",563,26,16,47,"坚果"],
+  ["腰果",553,18.2,30.2,43.9,"坚果"],["葵花籽",582,19.6,20,48,"坚果"],["芝麻",573,20,23,50,"坚果"],
+  ["开心果",560,20,27,45,"坚果"],["瓜子(南瓜籽)",559,24.5,17.3,49,"坚果"],
+  // 零食/饮品 Snacks & Drinks
+  ["蛋白粉(乳清)",400,80,8,1.5,"零食"],["黑巧克力(70%)",598,6,46,43,"零食"],
+  ["蜂蜜",304,0.3,82.4,0,"零食"],["白砂糖",400,0,100,0,"零食"],
+  ["橙汁",45,0.7,10.4,0.2,"零食"],["可乐",42,0,10.6,0,"零食"],
+  ["啤酒",43,0.5,3.6,0,"零食"],["运动饮料",26,0,6.4,0,"零食"],
+  // 油脂/调味 Oils
+  ["橄榄油",884,0,0,100,"油脂"],["花生油",899,0,0,99.9,"油脂"],["沙拉酱(蛋黄)",680,1,3.5,74,"油脂"],
+  ["酱油",53,5.6,1.7,0.1,"油脂"],["醋",18,0.4,3.5,0,"油脂"],
+];
+// Build lookup: normalized name → food entry
+const presetLookup = new Map();
+presetFoodDB.forEach(f => {
+  presetLookup.set(f[0].replace(/[（(].+$/, '').trim(), f);
+  presetLookup.set(f[0], f); // also store full name
+});
+
+// User food DB (persisted)
+let foodDB = JSON.parse(localStorage.getItem("foodDB")) || [
+  ["鸡胸肉(100g)", 133, 23, 0, 4.5],
+  ["鸡蛋(1个约50g)", 72, 6.7, 0.8, 4.4],
+  ["熟米饭(100g)", 116, 2.6, 26, 0.3],
+  ["燕麦片(干50g)", 189, 6.8, 33, 3.3],
+  ["西兰花(100g)", 34, 2.8, 6, 0.4],
+  ["瘦牛肉(100g)", 125, 22.3, 0, 4],
+  ["红薯(100g)", 86, 1.6, 20, 0.1],
+  ["全脂牛奶(250ml)", 153, 7.5, 11.8, 8.3],
+  ["三文鱼(100g)", 208, 20.4, 0, 13.4],
+  ["豆腐(100g)", 76, 8.1, 2, 4.8],
+];
+let weightLogs = JSON.parse(localStorage.getItem("weightLogs")) || [];
+let weightChart = null;
+
+// ========== INIT ==========
+function init() {
+  renderFoodLibrary();
+  initWeightChart();
+  updateWeightChart();
+
+  document.getElementById('goalCards').addEventListener('click', e => {
+    const card = e.target.closest('.goal-card');
+    if (!card) return;
+    document.querySelectorAll('.goal-card').forEach(c => c.classList.remove('active'));
+    card.classList.add('active');
+    state.goal = card.dataset.goal;
+  });
+
+  // Category tags
+  document.getElementById('tagRow').addEventListener('click', e => {
+    const tag = e.target.closest('.tag');
+    if (!tag) return;
+    document.querySelectorAll('#tagRow .tag').forEach(t => t.classList.remove('active'));
+    tag.classList.add('active');
+    state.currentCat = tag.dataset.cat;
+    onFoodSearch();
+  });
+
+  // Close autocomplete on outside click
+  document.addEventListener('click', e => {
+    if (!e.target.closest('.search-wrap')) {
+      document.getElementById('autocompleteDropdown').classList.remove('show');
+    }
+  });
+}
+window.onload = init;
+
+// ========== FOOD SEARCH & AUTOCOMPLETE ==========
+function onFoodSearch() {
+  const query = document.getElementById('foodSearch').value.trim().toLowerCase();
+  const dropdown = document.getElementById('autocompleteDropdown');
+
+  if (!query) {
+    // Show all foods in current category, or all foods
+    let foods = state.currentCat === 'all' ? presetFoodDB : presetFoodDB.filter(f => f[5] === state.currentCat);
+    if (foods.length === 0) { dropdown.classList.remove('show'); return; }
+    dropdown.innerHTML = foods.slice(0, 30).map((f, i) => `
+      <div class="autocomplete-item" onclick="selectPresetFood(${presetFoodDB.indexOf(f)})" data-idx="${presetFoodDB.indexOf(f)}">
+        <span>${f[0]} <span style="font-size:10px;color:var(--slate-400)">${f[5]}</span></span>
+        <span class="ac-macros">${f[1]}kcal P:${f[2]}g C:${f[3]}g F:${f[4]}g</span>
+      </div>
+    `).join('');
+    dropdown.classList.add('show');
+    return;
+  }
+
+  // Fuzzy search: match name
+  const results = presetFoodDB.filter(f => {
+    const name = f[0].toLowerCase();
+    if (name.includes(query)) return true;
+    // Also try matching without parenthetical
+    const shortName = f[0].replace(/[（(].+$/, '').trim().toLowerCase();
+    if (shortName.includes(query)) return true;
+    // Pinyin-like: check if query chars appear in order
+    let qi = 0;
+    for (let i = 0; i < name.length && qi < query.length; i++) {
+      if (name[i] === query[qi]) qi++;
+    }
+    return qi === query.length;
+  });
+
+  if (results.length === 0) {
+    dropdown.innerHTML = '<div class="autocomplete-item" style="color:var(--slate-400)">未找到匹配食物，可手动输入营养数据</div>';
+    dropdown.classList.add('show');
+    return;
+  }
+
+  dropdown.innerHTML = results.slice(0, 20).map(f => {
+    const idx = presetFoodDB.indexOf(f);
+    return `
+      <div class="autocomplete-item" onclick="selectPresetFood(${idx})">
+        <span>${f[0]} <span style="font-size:10px;color:var(--slate-400)">${f[5]}</span></span>
+        <span class="ac-macros">${f[1]}kcal P:${f[2]}g C:${f[3]}g F:${f[4]}g</span>
+      </div>
+    `;
+  }).join('');
+  dropdown.classList.add('show');
+}
+
+function selectPresetFood(idx) {
+  const f = presetFoodDB[idx];
+  document.getElementById('foodName').value = f[0];
+  document.getElementById('foodCal').value = f[1];
+  document.getElementById('foodPro').value = f[2];
+  document.getElementById('foodCarb').value = f[3];
+  document.getElementById('foodFat').value = f[4];
+  document.getElementById('foodServingLib').value = '100';
+  document.getElementById('foodSearch').value = '';
+  document.getElementById('autocompleteDropdown').classList.remove('show');
+  state.selectedFoodIdx = -1;
+  // Focus on name field for user to edit if needed
+  document.getElementById('foodName').focus();
+}
+
+// Auto-lookup: when user finishes typing food name, try to match
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(() => {
+    const nameInput = document.getElementById('foodName');
+    nameInput.addEventListener('blur', () => {
+      const name = nameInput.value.trim();
+      if (!name) return;
+      // Check if macros already filled
+      const calEl = document.getElementById('foodCal');
+      if (calEl.value && parseFloat(calEl.value) > 0) return; // already has data
+      // Try exact match first
+      let match = presetLookup.get(name);
+      if (!match) {
+        // Try matching without parenthetical
+        const cleaned = name.replace(/[（(].+$/, '').trim();
+        match = presetLookup.get(cleaned);
+      }
+      if (!match) {
+        // Try fuzzy: find preset where name contains the input
+        const lower = name.toLowerCase();
+        match = presetFoodDB.find(f => f[0].toLowerCase().includes(lower));
+      }
+      if (match) {
+        document.getElementById('foodCal').value = match[1];
+        document.getElementById('foodPro').value = match[2];
+        document.getElementById('foodCarb').value = match[3];
+        document.getElementById('foodFat').value = match[4];
+      }
+    });
+  }, 300);
+});
+
+// ========== FOOD LIBRARY CRUD ==========
+function renderFoodLibrary() {
+  const el = document.getElementById('foodLibrary');
+  el.innerHTML = '';
+  foodDB.forEach((item, i) => {
+    const div = document.createElement('div');
+    div.className = 'food-lib-item';
+    if (i === state.selectedFoodIdx) div.classList.add('selected');
+    div.innerHTML = `
+      <div style="flex:1" onclick="selectFood(${i})">
+        <div style="font-weight:600">${item[0]}</div>
+        <div class="food-lib-macros">${item[1]}kcal | P:${item[2]}g C:${item[3]}g F:${item[4]}g</div>
+      </div>
+      <span class="food-add-btn" title="快速记录已吃" onclick="event.stopPropagation();quickAddMeal(${i})">+</span>
+    `;
+    el.appendChild(div);
+  });
+}
+
+function selectFood(i) {
+  state.selectedFoodIdx = i;
+  renderFoodLibrary();
+  const item = foodDB[i];
+  document.getElementById('foodName').value = item[0];
+  document.getElementById('foodCal').value = item[1];
+  document.getElementById('foodPro').value = item[2];
+  document.getElementById('foodCarb').value = item[3];
+  document.getElementById('foodFat').value = item[4];
+}
+
+function addFood() {
+  const name = document.getElementById('foodName').value.trim();
+  const cal = parseFloat(document.getElementById('foodCal').value);
+  const p = parseFloat(document.getElementById('foodPro').value) || 0;
+  const c = parseFloat(document.getElementById('foodCarb').value) || 0;
+  const f = parseFloat(document.getElementById('foodFat').value) || 0;
+  if (!name || isNaN(cal)) return alert('请填写食物名称和热量（可用上方搜索自动填入营养数据）');
+  foodDB.push([name, cal, p, c, f]);
+  localStorage.setItem('foodDB', JSON.stringify(foodDB));
+  renderFoodLibrary();
+  clearFoodForm();
+}
+
+function editFood() {
+  if (state.selectedFoodIdx < 0) return alert('请先在下方食物库中点击选中一个食物');
+  const item = foodDB[state.selectedFoodIdx];
+  const name = prompt('修改名称', item[0]);
+  if (!name) return;
+  const cal = parseFloat(prompt('修改热量(kcal)', item[1]));
+  if (isNaN(cal)) return;
+  const p = parseFloat(prompt('修改蛋白质(g)', item[2])) || 0;
+  const c = parseFloat(prompt('修改碳水(g)', item[3])) || 0;
+  const f = parseFloat(prompt('修改脂肪(g)', item[4])) || 0;
+  foodDB[state.selectedFoodIdx] = [name, cal, p, c, f];
+  localStorage.setItem('foodDB', JSON.stringify(foodDB));
+  renderFoodLibrary();
+  clearFoodForm();
+}
+
+function deleteFood() {
+  if (state.selectedFoodIdx < 0) return alert('请先在下方食物库中点击选中一个食物');
+  foodDB.splice(state.selectedFoodIdx, 1);
+  state.selectedFoodIdx = -1;
+  localStorage.setItem('foodDB', JSON.stringify(foodDB));
+  renderFoodLibrary();
+  clearFoodForm();
+}
+
+function clearFoodForm() {
+  document.getElementById('foodName').value = '';
+  document.getElementById('foodCal').value = '';
+  document.getElementById('foodPro').value = '';
+  document.getElementById('foodCarb').value = '';
+  document.getElementById('foodFat').value = '';
+  document.getElementById('foodServingLib').value = '100';
+  document.getElementById('foodSearch').value = '';
+}
+
+// ========== WEIGHT LOG ==========
+function addWeightLog() {
+  const w = parseFloat(document.getElementById('logWeight').value);
+  if (isNaN(w)) return alert('请输入合法体重');
+  weightLogs.push({ date: new Date().toLocaleDateString(), weight: w });
+  localStorage.setItem('weightLogs', JSON.stringify(weightLogs));
+  updateWeightChart();
+  document.getElementById('logWeight').value = '';
+}
+
+function clearWeightLog() {
+  if (!confirm('确定清空所有体重记录？')) return;
+  weightLogs = [];
+  localStorage.setItem('weightLogs', JSON.stringify(weightLogs));
+  updateWeightChart();
+}
+
+function initWeightChart() {
+  const ctx = document.getElementById('weightChart').getContext('2d');
+  weightChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: [],
+      datasets: [{
+        label: '体重 (kg)',
+        data: [],
+        borderColor: '#2563EB',
+        backgroundColor: 'rgba(37,99,235,0.08)',
+        fill: true, tension: 0.3,
+        pointRadius: 4,
+        pointBackgroundColor: '#2563EB',
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: false, grid: { color: '#E2E8F0' }, ticks: { font: { size: 11 } } },
+        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+      }
+    }
+  });
+  updateWeightChart();
+}
+
+function updateWeightChart() {
+  if (!weightChart) return;
+  weightChart.data.labels = weightLogs.map(x => x.date);
+  weightChart.data.datasets[0].data = weightLogs.map(x => x.weight);
+  weightChart.update();
+}
+
+// ========== TDEE CALCULATION ==========
+function calculate() {
+  const gender = document.getElementById('gender').value;
+  const age = parseInt(document.getElementById('age').value);
+  const height = parseFloat(document.getElementById('height').value);
+  const weight = parseFloat(document.getElementById('weight').value);
+  const act = parseFloat(document.getElementById('activity').value);
+  const pCoef = parseFloat(document.getElementById('proteinCoef').value) || 2.0;
+  const fCoef = parseFloat(document.getElementById('fatCoef').value) || 0.9;
+
+  if (!age || !height || !weight) return alert('请完善基础信息后再计算');
+
+  const bmr = gender === 'male'
+    ? 10 * weight + 6.25 * height - 5 * age + 5
+    : 10 * weight + 6.25 * height - 5 * age - 161;
+
+  const tdee = Math.round(bmr * act);
+  const targetCal = state.goal === 'cut' ? Math.round(tdee - 400)
+    : state.goal === 'bulk' ? Math.round(tdee + 300) : tdee;
+
+  const protein = Math.round(pCoef * weight);
+  const fat = Math.round(fCoef * weight);
+  const carb = Math.max(50, Math.round((targetCal - protein * 4 - fat * 9) / 4));
+
+  state.bmr = Math.round(bmr);
+  state.tdee = tdee;
+  state.targetCal = Math.max(1200, targetCal);
+  state.macros = { protein, carbs: carb, fat };
+  state.meals = [];
+
+  document.getElementById('bmrDisplay').textContent = state.bmr;
+  document.getElementById('tdeeDisplay').textContent = state.tdee;
+  document.getElementById('targetCalDisplay').textContent = state.targetCal;
+
+  const pCal = protein * 4, cCal = carb * 4, fCal = fat * 9;
+  const totalMacroCal = pCal + cCal + fCal;
+  document.getElementById('macroBars').innerHTML = `
+    <div class="macro-item">
+      <div class="macro-icon protein">P</div>
+      <div class="macro-details">
+        <div class="macro-name">蛋白质 Protein</div>
+        <div class="macro-grams">${protein}g</div>
+        <div class="macro-cal">${pCal} kcal</div>
+        <div class="macro-bar-bg"><div class="macro-bar-fill protein" style="width:${(pCal/totalMacroCal*100).toFixed(0)}%"></div></div>
+      </div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-icon carbs">C</div>
+      <div class="macro-details">
+        <div class="macro-name">碳水化合物 Carbs</div>
+        <div class="macro-grams">${carb}g</div>
+        <div class="macro-cal">${cCal} kcal</div>
+        <div class="macro-bar-bg"><div class="macro-bar-fill carbs" style="width:${(cCal/totalMacroCal*100).toFixed(0)}%"></div></div>
+      </div>
+    </div>
+    <div class="macro-item">
+      <div class="macro-icon fat">F</div>
+      <div class="macro-details">
+        <div class="macro-name">脂肪 Fat</div>
+        <div class="macro-grams">${fat}g</div>
+        <div class="macro-cal">${fCal} kcal</div>
+        <div class="macro-bar-bg"><div class="macro-bar-fill fat" style="width:${(fCal/totalMacroCal*100).toFixed(0)}%"></div></div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('resultsSection').classList.remove('hidden');
+  document.getElementById('resultsSection').scrollIntoView({ behavior: 'smooth' });
+  renderTrainingPlan();
+  renderMeals();
+  updateRemaining();
+  document.getElementById('recipeOutput').textContent = '';
+}
+
+// ========== MEAL TRACKER ==========
+function quickAddMeal(idx) {
+  state.selectedFoodIdx = idx;
+  renderFoodLibrary();
+  document.getElementById('mealServing').value = '1';
+  addMealFromLib();
+}
+
+function addMealFromLib() {
+  if (state.selectedFoodIdx < 0) return alert('请先在食物库中点击选中一个食物');
+  if (state.macros.protein === 0) return alert('请先计算 TDEE');
+
+  const item = foodDB[state.selectedFoodIdx];
+  const multiplier = parseFloat(document.getElementById('mealServing').value) || 1;
+
+  const meal = {
+    id: Date.now(),
+    name: item[0],
+    multiplier,
+    cal: Math.round(item[1] * multiplier),
+    protein: Math.round(item[2] * multiplier * 10) / 10,
+    carbs: Math.round(item[3] * multiplier * 10) / 10,
+    fat: Math.round(item[4] * multiplier * 10) / 10,
+  };
+
+  state.meals.push(meal);
+  renderMeals();
+  updateRemaining();
+}
+
+function deleteMeal(id) {
+  state.meals = state.meals.filter(m => m.id !== id);
+  renderMeals();
+  updateRemaining();
+}
+
+function clearMeals() {
+  if (state.meals.length === 0) return;
+  if (!confirm('确定清空所有饮食记录？')) return;
+  state.meals = [];
+  renderMeals();
+  updateRemaining();
+}
+
+function renderMeals() {
+  const el = document.getElementById('mealList');
+  if (state.meals.length === 0) {
+    el.innerHTML = '<p style="text-align:center;color:var(--slate-400);font-size:13px;padding:16px">暂无记录，从食物库选食物后记录</p>';
+    return;
+  }
+  el.innerHTML = state.meals.map(m => `
+    <div class="meal-tracker-item">
+      <div>
+        <strong>${m.name}</strong> &times;${m.multiplier}<br>
+        <span style="font-size:11px;color:var(--slate-400)">P:${m.protein}g C:${m.carbs}g F:${m.fat}g</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <span style="font-weight:700">${m.cal} kcal</span>
+        <button class="meal-delete-btn" onclick="deleteMeal(${m.id})">&times;</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function updateRemaining() {
+  const row = document.getElementById('remainingRow');
+  if (state.macros.protein === 0) { row.classList.add('hidden'); return; }
+  row.classList.remove('hidden');
+
+  const consumed = state.meals.reduce((acc, m) => ({
+    cal: acc.cal + m.cal, protein: acc.protein + m.protein,
+    carbs: acc.carbs + m.carbs, fat: acc.fat + m.fat,
+  }), { cal: 0, protein: 0, carbs: 0, fat: 0 });
+
+  updateRemCell('remCal', state.targetCal - consumed.cal, 'kcal');
+  updateRemCell('remP', state.macros.protein - consumed.protein, 'g');
+  updateRemCell('remC', state.macros.carbs - consumed.carbs, 'g');
+  updateRemCell('remF', state.macros.fat - consumed.fat, 'g');
+}
+
+function updateRemCell(id, val, unit) {
+  const el = document.getElementById(id);
+  const rounded = Math.round(val);
+  el.querySelector('.val').textContent = rounded >= 0 ? `${rounded}${unit}` : `+${Math.abs(rounded)}${unit}`;
+  el.className = val >= 0 ? 'rem-cell under' : 'rem-cell over';
+}
+
+// ========== TRAINING PLAN ==========
+function renderTrainingPlan() {
+  const container = document.getElementById('trainingPlan');
+  let plan;
+  if (state.goal === 'cut') plan = getCutPlan();
+  else if (state.goal === 'bulk') plan = getBulkPlan();
+  else plan = getRecompPlan();
+
+  container.innerHTML = plan.map(d => `
+    <div class="day-card" onclick="this.classList.toggle('open')">
+      <div class="day-header">
+        <span class="day-label">${d.weekday} ${d.name}</span>
+        <span class="day-type ${d.typeClass}">${d.typeLabel}</span>
+      </div>
+      <div class="day-exercises">
+        ${d.exercises.map(ex => `<div class="ex-row"><span class="ex-name">${ex.name}</span><span class="ex-detail">${ex.detail}</span></div>`).join('')}
+        ${d.note ? `<p style="font-size:11px;color:var(--slate-400);margin-top:6px">${d.note}</p>` : ''}
+      </div>
+    </div>
+  `).join('');
+}
+
+function getCutPlan() { return [
+  {weekday:'周一',name:'力量+HIIT',typeLabel:'力量+HIIT',typeClass:'strength',exercises:[
+    {name:'杠铃深蹲',detail:'4组x8-10次'},{name:'哑铃卧推',detail:'4组x10-12次'},{name:'引体向上/高位下拉',detail:'4组x8-12次'},
+    {name:'哑铃肩推',detail:'3组x10-12次'},{name:'平板支撑',detail:'3组x45-60秒'},{name:'HIIT冲刺',detail:'30秒冲刺/30秒休息x8轮'},
+  ],note:'先力量后有氧，最大化燃脂效率'},
+  {weekday:'周二',name:'有氧日',typeLabel:'有氧',typeClass:'cardio',exercises:[
+    {name:'慢跑/快走',detail:'40-50分钟 心率zone2'},{name:'拉伸放松',detail:'10-15分钟全身拉伸'},
+  ],note:'低强度稳态有氧，促进脂肪氧化'},
+  {weekday:'周三',name:'力量+核心',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'罗马尼亚硬拉',detail:'4组x8-10次'},{name:'保加利亚分腿蹲',detail:'3组x10-12次/侧'},{name:'哑铃划船',detail:'4组x10-12次'},
+    {name:'绳索下压',detail:'3组x12-15次'},{name:'悬垂举腿',detail:'3组x12-15次'},{name:'俄罗斯转体',detail:'3组x20次'},
+  ]},
+  {weekday:'周四',name:'HIIT',typeLabel:'HIIT',typeClass:'hiit',exercises:[
+    {name:'波比跳',detail:'30秒x5轮'},{name:'壶铃摇摆',detail:'30秒x5轮'},{name:'跳箱/跳蹲',detail:'30秒x5轮'},{name:'战绳',detail:'30秒x5轮'},
+  ],note:'循环训练，每轮休息30秒，约25-30分钟'},
+  {weekday:'周五',name:'全身力量',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'杠铃臀推',detail:'4组x10-12次'},{name:'上斜哑铃卧推',detail:'3组x10-12次'},{name:'坐姿绳索划船',detail:'4组x10-12次'},
+    {name:'哑铃侧平举',detail:'3组x12-15次'},{name:'哑铃弯举',detail:'3组x12次'},
+  ]},
+  {weekday:'周六',name:'有氧+核心',typeLabel:'有氧',typeClass:'cardio',exercises:[
+    {name:'游泳/骑行/椭圆机',detail:'45-60分钟'},{name:'核心训练(自选)',detail:'15分钟'},
+  ]},
+  {weekday:'周日',name:'休息日',typeLabel:'休息',typeClass:'rest',exercises:[
+    {name:'散步',detail:'30分钟轻松散步'},{name:'泡沫轴放松',detail:'15-20分钟'},
+  ],note:'充分休息，保持每日步数8000+'},
+];}
+
+function getBulkPlan() { return [
+  {weekday:'周一',name:'推日',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'杠铃平板卧推',detail:'5组x6-8次'},{name:'上斜哑铃卧推',detail:'4组x8-10次'},{name:'哑铃肩推',detail:'4组x8-10次'},
+    {name:'双杠臂屈伸',detail:'3组x10-12次'},{name:'哑铃侧平举',detail:'3组x12-15次'},{name:'上斜哑铃飞鸟',detail:'3组x10-12次'},
+  ],note:'组间休息2-3分钟，保证力量输出质量'},
+  {weekday:'周二',name:'拉日',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'杠铃硬拉',detail:'4组x5-8次'},{name:'引体向上(可负重)',detail:'4组x6-10次'},{name:'俯身杠铃划船',detail:'4组x8-10次'},
+    {name:'坐姿绳索划船',detail:'3组x10-12次'},{name:'杠铃弯举',detail:'3组x8-12次'},{name:'锤式弯举',detail:'3组x10-12次'},
+  ],note:'硬拉注意核心收紧，腰部勿弓'},
+  {weekday:'周三',name:'腿日',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'杠铃深蹲',detail:'5组x6-8次'},{name:'罗马尼亚硬拉',detail:'4组x8-10次'},{name:'腿举/倒蹬',detail:'4组x10-12次'},
+    {name:'坐姿腿弯举',detail:'3组x10-12次'},{name:'站姿提踵',detail:'4组x12-15次'},{name:'农夫行走',detail:'3组x30秒'},
+  ]},
+  {weekday:'周四',name:'推日',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'哑铃上斜卧推(主)',detail:'5组x8-10次'},{name:'器械推胸',detail:'4组x10-12次'},{name:'杠铃借力推举',detail:'4组x6-8次'},
+    {name:'窄距卧推',detail:'3组x8-10次'},{name:'面拉(Face Pull)',detail:'3组x12-15次'},{name:'仰卧臂屈伸',detail:'3组x10-12次'},
+  ]},
+  {weekday:'周五',name:'拉日+腿',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'杠铃前蹲',detail:'4组x8-10次'},{name:'T杠划船',detail:'4组x8-10次'},{name:'单臂哑铃划船',detail:'4组x10次/侧'},
+    {name:'腿弯举',detail:'3组x10-12次'},{name:'集中弯举',detail:'3组x10-12次'},{name:'腹肌训练',detail:'3组x15次'},
+  ]},
+  {weekday:'周六',name:'弱项补充',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'后束/肩袖训练',detail:'4组x12-15次'},{name:'小臂/握力训练',detail:'3组x15次'},{name:'低强度有氧',detail:'20-30分钟快走'},
+  ],note:'补强日，有氧不宜过多以免影响增肌'},
+  {weekday:'周日',name:'休息日',typeLabel:'休息',typeClass:'rest',exercises:[
+    {name:'充足睡眠',detail:'8-9小时'},{name:'营养补充',detail:'保持热量盈余'},
+  ],note:'肌肉在休息时生长！确保充足睡眠和营养'},
+];}
+
+function getRecompPlan() { return [
+  {weekday:'周一',name:'全身力量',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'杠铃深蹲',detail:'4组x8-10次'},{name:'杠铃卧推',detail:'4组x8-10次'},{name:'俯身杠铃划船',detail:'4组x8-10次'},
+    {name:'哑铃肩推',detail:'3组x10-12次'},{name:'平板支撑',detail:'3组x60秒'},
+  ],note:'复合动作为主，高效刺激全身肌群'},
+  {weekday:'周二',name:'HIIT+核心',typeLabel:'HIIT',typeClass:'hiit',exercises:[
+    {name:'划船机/风阻自行车',detail:'20分钟间歇'},{name:'悬垂举腿',detail:'3组x12-15次'},{name:'俄罗斯转体',detail:'3组x20次'},{name:'死虫式',detail:'3组x10次/侧'},
+  ]},
+  {weekday:'周三',name:'全身力量',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'罗马尼亚硬拉',detail:'4组x8-10次'},{name:'引体向上',detail:'4组x6-10次'},{name:'保加利亚分腿蹲',detail:'3组x10次/侧'},
+    {name:'上斜哑铃卧推',detail:'3组x10-12次'},{name:'面拉(Face Pull)',detail:'3组x12-15次'},
+  ]},
+  {weekday:'周四',name:'恢复日',typeLabel:'恢复',typeClass:'rest',exercises:[
+    {name:'瑜伽/拉伸',detail:'30-40分钟'},{name:'泡沫轴放松',detail:'15分钟'},{name:'散步',detail:'8000-10000步'},
+  ],note:'主动恢复日，促进血液循环和肌肉修复'},
+  {weekday:'周五',name:'全身力量',typeLabel:'力量',typeClass:'strength',exercises:[
+    {name:'杠铃臀推',detail:'4组x10-12次'},{name:'哑铃单臂划船',detail:'4组x10次/侧'},{name:'哑铃卧推',detail:'4组x10-12次'},
+    {name:'杠铃弯举+双杠超级组',detail:'3组x12+12次'},{name:'农夫行走',detail:'3组x40秒'},
+  ]},
+  {weekday:'周六',name:'有氧',typeLabel:'有氧',typeClass:'cardio',exercises:[
+    {name:'户外跑步/骑行',detail:'40-50分钟'},{name:'或游泳',detail:'30-40分钟'},
+  ]},
+  {weekday:'周日',name:'休息日',typeLabel:'休息',typeClass:'rest',exercises:[
+    {name:'散步',detail:'轻松散步30分钟'},{name:'冥想/深呼吸',detail:'10分钟放松'},
+  ],note:'充分休息，保持蛋白质摄入'},
+];}
+
+// ========== SMART MEAL RECIPE GENERATOR ==========
+function generateMealRecipe() {
+  if (state.macros.protein === 0) return alert('请先计算 TDEE');
+  if (foodDB.length < 4) return alert('食物库至少需要4种食物才能智能配餐');
+
+  const meals = [
+    { name: '早餐', ratio: 0.25 }, { name: '午餐', ratio: 0.35 },
+    { name: '晚餐', ratio: 0.30 }, { name: '加餐', ratio: 0.10 },
+  ];
+
+  function scoreFood(item, tP, tC, tF) {
+    const pS = 1 - Math.abs(item[2] - tP) / Math.max(tP, 1);
+    const cS = 1 - Math.abs(item[3] - tC) / Math.max(tC, 1);
+    const fS = 1 - Math.abs(item[4] - tF) / Math.max(tF, 1);
+    return Math.max(0, pS * 0.5 + cS * 0.25 + fS * 0.25);
+  }
+
+  let totalCal = 0, totalP = 0, totalC = 0, totalF = 0;
+  let output = `===== 智能分餐食谱 =====\n目标: ${state.targetCal} kcal | P:${state.macros.protein}g C:${state.macros.carbs}g F:${state.macros.fat}g\n\n`;
+  const used = new Set();
+
+  meals.forEach(meal => {
+    const mCal = state.targetCal * meal.ratio;
+    const mP = state.macros.protein * meal.ratio;
+    const mC = state.macros.carbs * meal.ratio;
+    const mF = state.macros.fat * meal.ratio;
+
+    const scored = foodDB.map((item, i) => ({ idx: i, item, score: scoreFood(item, mP / 2, mC / 2, mF / 2) }));
+    scored.sort((a, b) => b.score - a.score);
+
+    const picks = [];
+    for (const s of scored) {
+      if (picks.length >= 2) break;
+      if (!used.has(s.idx)) { used.add(s.idx); picks.push(s.item); }
+    }
+    if (picks.length === 0) picks.push(scored[0].item);
+
+    output += `【${meal.name} · ${mCal.toFixed(0)} kcal】\n`;
+    picks.forEach(item => {
+      output += `  - ${item[0]} | ${item[1]}kcal P:${item[2]}g C:${item[3]}g F:${item[4]}g\n`;
+      totalCal += item[1]; totalP += item[2]; totalC += item[3]; totalF += item[4];
+    });
+    output += '\n';
+  });
+
+  output += `----- 汇总对比 -----\n`;
+  output += `热量: ${totalCal.toFixed(0)} / ${state.targetCal} kcal  (${(totalCal/state.targetCal*100).toFixed(0)}%)\n`;
+  output += `蛋白质: ${totalP.toFixed(0)} / ${state.macros.protein}g  (${(totalP/state.macros.protein*100).toFixed(0)}%)\n`;
+  output += `碳水: ${totalC.toFixed(0)} / ${state.macros.carbs}g  (${(totalC/state.macros.carbs*100).toFixed(0)}%)\n`;
+  output += `脂肪: ${totalF.toFixed(0)} / ${state.macros.fat}g  (${(totalF/state.macros.fat*100).toFixed(0)}%)\n`;
+  output += '\n提示：可调整份量倍数使营养素贴近目标值';
+
+  document.getElementById('recipeOutput').textContent = output;
+}
+
+// ========== EXPORT ==========
+function exportPlan() {
+  if (state.macros.protein === 0) return alert('请先计算 TDEE');
+  const consumed = state.meals.reduce((acc, m) => ({
+    cal: acc.cal + m.cal, protein: acc.protein + m.protein,
+    carbs: acc.carbs + m.carbs, fat: acc.fat + m.fat,
+  }), { cal: 0, protein: 0, carbs: 0, fat: 0 });
+
+  let text = `FitPlan 健身营养训练计划
+========================
+BMR: ${state.bmr} kcal | TDEE: ${state.tdee} kcal | 目标: ${state.targetCal} kcal
+
+宏量营养素目标:
+蛋白质: ${state.macros.protein}g | 碳水: ${state.macros.carbs}g | 脂肪: ${state.macros.fat}g
+
+今日饮食记录:
+${state.meals.map(m => `- ${m.name} x${m.multiplier} | ${m.cal}kcal P:${m.protein}g C:${m.carbs}g F:${m.fat}g`).join('\n') || '(无记录)'}
+已摄入: ${consumed.cal}kcal | 剩余: ${state.targetCal - consumed.cal}kcal
+
+${document.getElementById('recipeOutput').textContent || ''}
+`;
+  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'FitPlan健身计划.txt';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// Auto-calculate on load
+setTimeout(() => calculate(), 200);
+
+// Service worker for offline support
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
